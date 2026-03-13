@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terminal de Sistema - Apple Exploit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&display=swap');
+
+        body {
+            background-color: #050505;
+            color: #00ff41;
+            font-family: 'Fira Code', monospace;
+            overflow: hidden;
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #terminal {
+            padding: 20px;
+            flex-grow: 1;
+            overflow-y: auto;
+            text-shadow: 0 0 5px rgba(0, 255, 65, 0.7);
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 20px;
+            background-color: #00ff41;
+            animation: blink 1s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        .progress-container {
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid #00ff41;
+            height: 20px;
+            margin: 10px 0;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: #00ff41;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        .red-alert {
+            color: #ff3131;
+            text-shadow: 0 0 5px rgba(255, 49, 49, 0.7);
+        }
+
+        .glitch-effect {
+            animation: glitch 0.2s infinite;
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(2px, 2px); }
+            25% { transform: translate(-2px, -2px); }
+            50% { transform: translate(-2px, 2px); }
+            75% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        #scan-line {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 255, 65, 0.1);
+            opacity: 0.5;
+            z-index: 100;
+            pointer-events: none;
+            animation: scan 4s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #00ff41;
+        }
+    </style>
+</head>
+<body>
+    <div id="scan-line"></div>
+    <div id="terminal">
+        <div id="output"></div>
+        <span id="active-line"></span><span class="cursor"></span>
+    </div>
+
+    <script>
+        const output = document.getElementById('output');
+        const activeLine = document.getElementById('active-line');
+        const terminal = document.getElementById('terminal');
+
+        const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+        async function typeText(text, element = activeLine, speed = 25, className = "") {
+            const span = document.createElement('span');
+            if (className) span.className = className;
+            output.appendChild(span);
+            
+            for (let char of text) {
+                span.innerHTML += char;
+                terminal.scrollTop = terminal.scrollHeight;
+                await sleep(speed);
+            }
+            output.appendChild(document.createElement('br'));
+        }
+
+        async function createProgressBar(label, duration = 2000) {
+            const container = document.createElement('div');
+            container.innerHTML = `<div class="mt-2">${label}</div>`;
+            const barContainer = document.createElement('div');
+            barContainer.className = 'progress-container';
+            const bar = document.createElement('div');
+            bar.className = 'progress-bar';
+            
+            barContainer.appendChild(bar);
+            container.appendChild(barContainer);
+            output.appendChild(container);
+
+            const steps = 50;
+            const stepDuration = duration / steps;
+            for (let i = 0; i <= 100; i += 2) {
+                bar.style.width = i + '%';
+                await sleep(stepDuration);
+            }
+            const okMsg = document.createElement('div');
+            okMsg.className = 'mb-4 text-sm';
+            okMsg.innerHTML = `[OK] SYNC CONCLUÍDO`;
+            output.appendChild(okMsg);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        async function startSimulation() {
+            await sleep(1000);
+            await typeText(">>> iBoot Exploit v13.4 Loaded...");
+            await typeText(">>> Bypass Secure Enclave... [SUCCESS]");
+            await sleep(500);
+            await typeText(">>> A ANALISAR DISPOSITIVO APPLE CONECTADO...");
+            await sleep(800);
+            
+            // Especificidades do iPhone 11
+            await typeText(`[!] DISPOSITIVO: iPhone 11 (Model A2111)`);
+            await typeText(`[!] CHIPSET: A13 Bionic (7nm Architecture)`);
+            await typeText(`[!] VERSÃO iOS: 17.4.1 (Detected via SSL Header)`);
+            await typeText(`[!] CAPACIDADE: 128GB Flash Storage`);
+            
+            const ip = `192.168.1.${Math.floor(Math.random() * 254) + 1}`;
+            await typeText(`>>> ENDEREÇO LOCAL IP: [${ip}]`, activeLine, 30, "font-bold");
+            
+            await sleep(800);
+            await typeText(">>> A INTERCETAR TOKEN DO iCLOUD... [BYPASS OK]");
+            await typeText(">>> A ACEDER AO ROLO DE CÂMARA (DCIM)...");
+            await sleep(500);
+            await typeText("  /Photos/Recents/IMG_2024.jpg ... [RECOLHIDO]");
+            await typeText("  /Keychain/Passwords.db ... [ACESSÍVEL]");
+            await typeText("  /Notes/Secrets/ ... [DESCRIPTOGRAFADO]");
+
+            await sleep(1000);
+            await createProgressBar(">>> A EFETUAR DUMP DE MENSAGENS iMESSAGE", 3000);
+            await createProgressBar(">>> A CLONAR DADOS DO FACE ID (BIOMETRIC DATA)", 2500);
+            await createProgressBar(">>> A ENVIAR DADOS PARA SERVIDOR DARKNET", 4000);
+
+            await sleep(1000);
+            await typeText(">>> --- EXFILTRAÇÃO TERMINADA COM SUCESSO ---", activeLine, 30, "text-yellow-400 font-bold");
+            await typeText(">>> A INICIAR COMANDO 'ERASE ALL CONTENT'...", activeLine, 20);
+            
+            await sleep(500);
+            for(let i=0; i<3; i++) {
+                await typeText("KERNEL PANIC: ATTEMPT TO OVERWRITE SECURE ENCLAVE!", activeLine, 10, "red-alert");
+            }
+
+            await sleep(1000);
+            document.body.classList.add('glitch-effect');
+            
+            for (let i = 5; i > 0; i--) {
+                const countdown = document.createElement('div');
+                countdown.className = 'red-alert text-5xl font-bold my-4 text-center';
+                countdown.innerText = `IPHONE REINICIA EM: ${i}`;
+                output.appendChild(countdown);
+                terminal.scrollTop = terminal.scrollHeight;
+                await sleep(1000);
+            }
+
+            // Grande Final
+            document.body.classList.remove('glitch-effect');
+            output.innerHTML = '';
+            const finalMessage = document.createElement('div');
+            finalMessage.className = 'flex flex-col items-center justify-center h-full text-center p-10';
+            finalMessage.innerHTML = `
+                <div class="animate-bounce text-8xl mb-6">🍎</div>
+                <h1 class="text-6xl font-bold mb-4 text-white">iTROLLADO!</h1>
+                <p class="text-2xl mb-8 text-green-400">O teu iPhone 11 está a salvo. Foi apenas uma partida!</p>
+                <div class="bg-zinc-900 border-l-4 border-white p-8 rounded-r-lg max-w-2xl">
+                    <p class="text-lg italic text-gray-300">"Pense diferente, mas não pense que estás a ser invadido."</p>
+                    <p class="mt-4 text-sm text-gray-500">- Assinado: Um amigo com muito tempo livre -</p>
+                </div>
+                <div class="mt-10 flex gap-4">
+                    <button onclick="location.reload()" class="bg-white text-black px-8 py-3 font-bold hover:bg-gray-200 transform hover:scale-105 transition-all rounded shadow-lg shadow-white/20">REPETIR ATAQUE</button>
+                    <button onclick="window.close()" class="bg-red-600 text-white px-8 py-3 font-bold hover:bg-red-500 transform hover:scale-105 transition-all rounded shadow-lg shadow-red-900/50">FECHAR TERMINAL</button>
+                </div>
+            `;
+            document.body.innerHTML = '';
+            document.body.appendChild(finalMessage);
+            document.body.style.overflow = 'auto';
+        }
+
+        window.onload = startSimulation;
+    </script>
+</body>
+</html>
